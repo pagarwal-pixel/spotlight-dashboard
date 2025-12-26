@@ -4,48 +4,35 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
-  }
+    /* Sophisticated Neutral Base */
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    /* Card & Surface */
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    /* Primary - Deep Indigo */
+    --primary: 234 89% 56%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Muted for secondary text */
+    --muted: 210 20% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    /* Border */
+    --border: 214 32% 91%;
+
+    /* Status Colors - Semantic */
+    --success: 152 76% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --danger: 0 84% 60%;
+    --danger-foreground: 0 0% 100%;
+
+    /* Radius */
+    --radius: 0.75rem;
   }
 }
 
@@ -53,7 +40,106 @@
   * {
     @apply border-border;
   }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
   }
+
+  /* Number styling for financial data */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+
+  /* Sparkline container */
+  .sparkline-container {
+    @apply relative overflow-hidden;
+  }
+
+  /* Metric value - Big Bold Numbers (Tufte principle) */
+  .metric-value {
+    @apply text-4xl font-bold tracking-tight tabular-nums;
+  }
+
+  .metric-value-lg {
+    @apply text-5xl font-bold tracking-tight tabular-nums;
+  }
+
+  /* Status indicators */
+  .status-badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .status-on-track {
+    @apply bg-emerald-50 text-emerald-700 border border-emerald-200;
+  }
+
+  .status-warning {
+    @apply bg-amber-50 text-amber-700 border border-amber-200;
+  }
+
+  .status-off-target {
+    @apply bg-red-50 text-red-700 border border-red-200;
+  }
+
+  /* Card hover effect */
+  .metric-card {
+    @apply bg-white rounded-xl border border-slate-200/60 shadow-sm transition-all duration-200;
+  }
+
+  .metric-card:hover {
+    @apply shadow-md border-slate-200;
+  }
+
+  /* Drill-down indicator */
+  .drilldown-hint {
+    @apply opacity-0 transition-opacity duration-200;
+  }
+
+  .metric-card:hover .drilldown-hint {
+    @apply opacity-100;
+  }
+
+  /* Progress bar segments */
+  .segment-bar {
+    @apply h-3 rounded-full overflow-hidden flex;
+  }
+
+  .segment-bar>div {
+    @apply transition-all duration-500 ease-out;
+  }
+
+  .segment-bar>div:first-child {
+    @apply rounded-l-full;
+  }
+
+  .segment-bar>div:last-child {
+    @apply rounded-r-full;
+  }
+}
+
+/* Recharts customization */
+.recharts-responsive-container {
+  @apply w-full;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-400;
 }

@@ -1,64 +1,228 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useState } from 'react';
+import { PageHeader } from '@/components/dashboard/PageHeader';
+import { TrueNorthCard } from '@/components/dashboard/TrueNorthCard';
+import { RevenueWaterfall } from '@/components/dashboard/RevenueWaterfall';
+import { AgingBuckets } from '@/components/dashboard/AgingBuckets';
+import { DrillDownList } from '@/components/dashboard/DrillDownList';
+import { WriteOffBreakdown } from '@/components/dashboard/WriteOffBreakdown';
+import { dummyData } from '@/lib/dummy-data';
+import { Info, TrendingUp, Clock, AlertTriangle } from 'lucide-react';
+
+export default function Dashboard() {
+  const [selectedMetric, setSelectedMetric] = useState<string | null>(null);
+  const data = dummyData;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="min-h-screen bg-slate-50/80">
+      {/* Navigation Header */}
+      <header className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-200">
+                <span className="text-white font-bold text-sm">S</span>
+              </div>
+              <span className="text-xl font-bold text-slate-900 tracking-tight">Spotlight</span>
+              <span className="hidden md:inline text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-medium">
+                BETA
+              </span>
+            </div>
+
+            {/* Nav Links */}
+            <nav className="hidden md:flex items-center gap-6">
+              <a href="#" className="text-sm font-medium text-indigo-600">Dashboard</a>
+              <a href="#" className="text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors">Reports</a>
+              <a href="#" className="text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors">Analytics</a>
+              <a href="#" className="text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors">Settings</a>
+            </nav>
+
+            {/* User Avatar */}
+            <div className="flex items-center gap-3">
+              <button className="p-2 rounded-lg hover:bg-slate-100 transition-colors">
+                <Info size={18} className="text-slate-500" />
+              </button>
+              <div className="w-9 h-9 bg-gradient-to-br from-slate-600 to-slate-800 rounded-full flex items-center justify-center text-white text-sm font-medium shadow-sm">
+                JD
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-6 lg:px-8 py-8">
+
+        {/* Page Header */}
+        <PageHeader
+          title="Revenue Health"
+          subtitle="Executive overview of your revenue cycle performance. Focus on True North metrics that drive financial outcomes."
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        {/* Section: Revenue Disposition (Anchor) */}
+        <section className="mb-8">
+          <RevenueWaterfall
+            totalBilled={data.grossCharges.totalBilled}
+            segments={data.grossCharges.breakdown}
+          />
+        </section>
+
+        {/* Section: True North Metrics */}
+        <section className="mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <TrendingUp size={16} className="text-indigo-600" />
+            <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wide">
+              True North Metrics
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <TrueNorthCard
+              title="Days in AR"
+              value={data.trueNorthMetrics.arDays.value}
+              unit=" days"
+              target={data.trueNorthMetrics.arDays.target}
+              trend={data.trueNorthMetrics.arDays.trend}
+              delta={data.trueNorthMetrics.arDays.delta}
+              deltaLabel=" days"
+              status={data.trueNorthMetrics.arDays.status}
+              description="Average time to collect revenue"
+              onClick={() => setSelectedMetric('arDays')}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+            <TrueNorthCard
+              title="Write-Off Rate"
+              value={data.trueNorthMetrics.writeOffRate.value}
+              unit="%"
+              target={data.trueNorthMetrics.writeOffRate.target}
+              trend={data.trueNorthMetrics.writeOffRate.trend}
+              delta={data.trueNorthMetrics.writeOffRate.delta}
+              deltaLabel="%"
+              status={data.trueNorthMetrics.writeOffRate.status}
+              description="Revenue lost as % of charges"
+              onClick={() => setSelectedMetric('writeOff')}
+            />
+
+            <TrueNorthCard
+              title="AR > 90 Days"
+              value={data.trueNorthMetrics.arOver90Days.value}
+              unit="%"
+              target={data.trueNorthMetrics.arOver90Days.target}
+              trend={data.trueNorthMetrics.arOver90Days.trend}
+              status={data.trueNorthMetrics.arOver90Days.status}
+              description="High-risk aged receivables"
+              onClick={() => setSelectedMetric('arAging')}
+            />
+          </div>
+        </section>
+
+        {/* Section: Drill-Down Insights */}
+        <section className="mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <Clock size={16} className="text-amber-600" />
+            <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wide">
+              AR Days Drivers
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <AgingBuckets
+              buckets={data.arDaysDrivers.agingBuckets}
+            />
+
+            <DrillDownList
+              title="Top Payers by AR Days"
+              items={data.arDaysDrivers.topPayers.map(p => ({
+                name: p.payer,
+                value: p.volume,
+                percent: (p.arDays / 50) * 100, // Normalize for visual
+                highlight: p.arDays > 40,
+              }))}
+              formatValue={(val) => `${data.arDaysDrivers.topPayers.find(p => p.volume === val)?.arDays || 0} days`}
+            />
+          </div>
+
+          {/* Supporting Metrics Row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+            <div className="metric-card p-4">
+              <span className="text-xs font-medium text-slate-500 uppercase tracking-wide block mb-1">
+                Clean Claim Rate
+              </span>
+              <span className="text-2xl font-bold text-slate-900 tabular-nums">
+                {data.arDaysDrivers.cleanClaimRate}%
+              </span>
+              <span className="text-xs text-amber-600 font-medium">Below 95% target</span>
+            </div>
+
+            <div className="metric-card p-4">
+              <span className="text-xs font-medium text-slate-500 uppercase tracking-wide block mb-1">
+                Rework Loop Count
+              </span>
+              <span className="text-2xl font-bold text-slate-900 tabular-nums">
+                {data.arDaysDrivers.reworkLoopCount}
+              </span>
+              <span className="text-xs text-slate-500">touches per claim</span>
+            </div>
+
+            <div className="metric-card p-4">
+              <span className="text-xs font-medium text-slate-500 uppercase tracking-wide block mb-1">
+                Cash Velocity
+              </span>
+              <span className="text-2xl font-bold text-slate-900 tabular-nums">
+                {data.trueNorthMetrics.cashCollectionVelocity.value} days
+              </span>
+              <span className="text-xs text-emerald-600 font-medium">On target</span>
+            </div>
+
+            <div className="metric-card p-4">
+              <span className="text-xs font-medium text-slate-500 uppercase tracking-wide block mb-1">
+                Avg Daily Revenue
+              </span>
+              <span className="text-2xl font-bold text-slate-900 tabular-nums">
+                ${(data.grossCharges.averageDailyRevenue / 1000).toFixed(0)}K
+              </span>
+              <span className="text-xs text-slate-500">per day</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Section: Write-Off Analysis */}
+        <section className="mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <AlertTriangle size={16} className="text-red-600" />
+            <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wide">
+              Write-Off Analysis
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <WriteOffBreakdown
+              categories={data.writeOffDrivers.byCategory}
+              collectible={data.writeOffDrivers.collectibleVsDiscretionary.collectible}
+              discretionary={data.writeOffDrivers.collectibleVsDiscretionary.discretionary}
+            />
+
+            <DrillDownList
+              title="Write-Offs by Payer"
+              items={data.writeOffDrivers.byPayer.map(p => ({
+                name: p.payer,
+                value: p.value,
+                percent: p.percent,
+                highlight: p.percent > 25,
+              }))}
+            />
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="mt-12 pt-6 border-t border-slate-200">
+          <p className="text-xs text-slate-400 text-center">
+            Data refreshed December 26, 2024 at 9:00 AM PST •
+            <a href="#" className="text-indigo-600 hover:underline ml-1">View data sources</a>
+          </p>
+        </footer>
       </main>
     </div>
   );
