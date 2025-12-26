@@ -3,16 +3,26 @@
 import React, { useState } from 'react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { TrueNorthCard } from '@/components/dashboard/TrueNorthCard';
-import { RevenueWaterfall } from '@/components/dashboard/RevenueWaterfall';
+import { GrossChargesCard } from '@/components/dashboard/GrossChargesCard';
 import { AgingBuckets } from '@/components/dashboard/AgingBuckets';
 import { DrillDownList } from '@/components/dashboard/DrillDownList';
 import { WriteOffBreakdown } from '@/components/dashboard/WriteOffBreakdown';
+import { MetricDrillDown } from '@/components/dashboard/MetricDrillDown';
 import { dummyData } from '@/lib/dummy-data';
+import { getMetricDrillDown } from '@/lib/metric-hierarchy';
 import { Info, TrendingUp, Clock, AlertTriangle } from 'lucide-react';
 
 export default function Dashboard() {
-  const [selectedMetric, setSelectedMetric] = useState<string | null>(null);
+  const [selectedMetric, setSelectedMetric] = useState<'grossCharges' | 'arDays' | 'writeOff' | null>(null);
+  const [isDrillDownOpen, setIsDrillDownOpen] = useState(false);
   const data = dummyData;
+
+  const handleMetricClick = (metricType: 'grossCharges' | 'arDays' | 'writeOff') => {
+    setSelectedMetric(metricType);
+    setIsDrillDownOpen(true);
+  };
+
+  const drillDownData = selectedMetric ? getMetricDrillDown(selectedMetric, data) : null;
 
   return (
     <div className="min-h-screen bg-slate-50/80">
@@ -61,14 +71,6 @@ export default function Dashboard() {
           subtitle="Executive overview of your revenue cycle performance. Focus on True North metrics that drive financial outcomes."
         />
 
-        {/* Section: Revenue Disposition (Anchor) */}
-        <section className="mb-8">
-          <RevenueWaterfall
-            totalBilled={data.grossCharges.totalBilled}
-            segments={data.grossCharges.breakdown}
-          />
-        </section>
-
         {/* Section: True North Metrics */}
         <section className="mb-8">
           <div className="flex items-center gap-2 mb-4">
@@ -79,8 +81,18 @@ export default function Dashboard() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <GrossChargesCard
+              totalBilled={data.grossCharges.totalBilled}
+              averageDailyRevenue={data.grossCharges.averageDailyRevenue}
+              segments={data.grossCharges.breakdown}
+              trend={data.trueNorthMetrics.revenueOverview.trend}
+              target={data.trueNorthMetrics.revenueOverview.target}
+              status={data.trueNorthMetrics.revenueOverview.status}
+              onClick={() => handleMetricClick('grossCharges')}
+            />
+
             <TrueNorthCard
-              title="Days in AR"
+              title="AR Days"
               value={data.trueNorthMetrics.arDays.value}
               unit=" days"
               target={data.trueNorthMetrics.arDays.target}
@@ -88,8 +100,8 @@ export default function Dashboard() {
               delta={data.trueNorthMetrics.arDays.delta}
               deltaLabel=" days"
               status={data.trueNorthMetrics.arDays.status}
-              description="Average time to collect revenue"
-              onClick={() => setSelectedMetric('arDays')}
+              description="Days to collect total AR"
+              onClick={() => handleMetricClick('arDays')}
             />
 
             <TrueNorthCard
@@ -102,18 +114,7 @@ export default function Dashboard() {
               deltaLabel="%"
               status={data.trueNorthMetrics.writeOffRate.status}
               description="Revenue lost as % of charges"
-              onClick={() => setSelectedMetric('writeOff')}
-            />
-
-            <TrueNorthCard
-              title="AR > 90 Days"
-              value={data.trueNorthMetrics.arOver90Days.value}
-              unit="%"
-              target={data.trueNorthMetrics.arOver90Days.target}
-              trend={data.trueNorthMetrics.arOver90Days.trend}
-              status={data.trueNorthMetrics.arOver90Days.status}
-              description="High-risk aged receivables"
-              onClick={() => setSelectedMetric('arAging')}
+              onClick={() => handleMetricClick('writeOff')}
             />
           </div>
         </section>
@@ -224,6 +225,14 @@ export default function Dashboard() {
           </p>
         </footer>
       </main>
+
+      {/* Metric Drill-Down Modal */}
+      <MetricDrillDown
+        isOpen={isDrillDownOpen}
+        onClose={() => setIsDrillDownOpen(false)}
+        metricType={selectedMetric}
+        data={drillDownData}
+      />
     </div>
   );
 }

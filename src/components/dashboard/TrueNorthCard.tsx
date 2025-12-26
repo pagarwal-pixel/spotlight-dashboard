@@ -1,44 +1,76 @@
 "use client";
 
 import React from 'react';
-import { ResponsiveContainer, AreaChart, Area } from 'recharts';
-import { TrendingUp, TrendingDown, Minus, ChevronRight } from 'lucide-react';
+import { ResponsiveContainer, AreaChart, Area, ReferenceLine } from 'recharts';
 import { cn } from '@/lib/utils';
 
 interface SparklineProps {
     data: number[];
     color?: string;
     height?: number;
+    target?: number;
+    currentValue?: number;
+    unit?: string;
 }
 
 export const Sparkline: React.FC<SparklineProps> = ({
     data,
     color = '#6366f1',
-    height = 40
+    height = 120,
+    target,
+    currentValue,
+    unit = ''
 }) => {
     const chartData = data.map((value, index) => ({ value, index }));
 
+    // Generate unique ID to avoid gradient collisions
+    const uniqueId = React.useId();
+    const gradientId = `gradient-${uniqueId}`;
+
     return (
-        <div className="w-full" style={{ height }}>
+        <div className="w-full relative" style={{ height }}>
             <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
+                <AreaChart data={chartData} margin={{ top: 10, right: 50, bottom: 10, left: 10 }}>
                     <defs>
-                        <linearGradient id={`gradient-${color.replace('#', '')}`} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor={color} stopOpacity={0.2} />
-                            <stop offset="100%" stopColor={color} stopOpacity={0} />
+                        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={color} stopOpacity={0.08} />
+                            <stop offset="100%" stopColor={color} stopOpacity={0.02} />
                         </linearGradient>
                     </defs>
+
+                    {/* Target reference line - dashed */}
+                    {target !== undefined && (
+                        <ReferenceLine
+                            y={target}
+                            stroke="#cbd5e1"
+                            strokeDasharray="3 3"
+                            strokeWidth={1}
+                        />
+                    )}
+
                     <Area
                         type="monotone"
                         dataKey="value"
                         stroke={color}
-                        strokeWidth={1.5}
-                        fill={`url(#gradient-${color.replace('#', '')})`}
+                        strokeWidth={2}
+                        fill={`url(#${gradientId})`}
                         dot={false}
                         isAnimationActive={false}
                     />
                 </AreaChart>
             </ResponsiveContainer>
+
+            {/* Value labels on the right */}
+            {currentValue !== undefined && (
+                <div className="absolute right-0 top-1/4 text-xs font-medium text-slate-600 tabular-nums">
+                    {currentValue}{unit}
+                </div>
+            )}
+            {target !== undefined && (
+                <div className="absolute right-0 bottom-1/4 text-xs text-slate-400 tabular-nums">
+                    {target}
+                </div>
+            )}
         </div>
     );
 };
@@ -79,76 +111,51 @@ export const TrueNorthCard: React.FC<TrueNorthCardProps> = ({
     };
 
     const statusConfig = statusColors[status];
-
-    const DeltaIcon = delta === undefined ? Minus :
-        delta > 0 ? TrendingUp :
-            delta < 0 ? TrendingDown : Minus;
-
-    // For AR Days and Write-Off Rate, lower is better
-    const lowerIsBetter = title.includes('Days') || title.includes('Rate') || title.includes('%');
-    const isPositiveTrend = lowerIsBetter ? (delta ?? 0) < 0 : (delta ?? 0) > 0;
+    const numericValue = typeof value === 'number' ? value : parseFloat(value.toString());
 
     return (
         <div
             className={cn(
-                "metric-card p-6 cursor-pointer group relative",
+                "metric-card p-6 cursor-pointer group relative h-full flex flex-col",
                 className
             )}
             onClick={onClick}
         >
-            {/* Header */}
-            <div className="flex items-start justify-between mb-4">
-                <div>
-                    <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wide">{title}</h3>
-                    {description && (
-                        <p className="text-xs text-slate-400 mt-0.5">{description}</p>
-                    )}
-                </div>
-                <span className={cn(
-                    "status-badge",
-                    statusConfig.bg,
-                    statusConfig.text,
-                    statusConfig.border
-                )}>
-                    {status === 'on-track' ? 'On Track' : status === 'warning' ? 'Warning' : 'Off Target'}
-                </span>
-            </div>
+            {/* Title */}
+            <h3 className="text-base font-semibold text-slate-900 mb-2">{title}</h3>
 
-            {/* Big Number - Tufte Style */}
-            <div className="flex items-baseline gap-2 mb-2">
-                <span className="metric-value">{value}</span>
-                {unit && <span className="text-xl font-medium text-slate-400">{unit}</span>}
-            </div>
-
-            {/* Delta indicator */}
-            {delta !== undefined && (
-                <div className={cn(
-                    "flex items-center gap-1 text-sm font-medium mb-4",
-                    isPositiveTrend ? "text-emerald-600" : "text-red-600"
-                )}>
-                    <DeltaIcon size={14} strokeWidth={2.5} />
-                    <span>{Math.abs(delta).toFixed(1)}{deltaLabel || ''}</span>
-                    <span className="text-slate-400 font-normal ml-1">vs prior period</span>
-                </div>
+            {/* Description */}
+            {description && (
+                <p className="text-xs text-slate-500 mb-4">{description}</p>
             )}
 
-            {/* Sparkline - No axes, pure Tufte */}
-            <div className="mt-4 mb-4">
-                <Sparkline data={trend} color={statusConfig.accent} height={48} />
+            {/* Big Number */}
+            <div className="mb-3">
+                <div className="flex items-baseline gap-1">
+                    <span className="text-6xl font-bold tracking-tight tabular-nums text-slate-900">
+                        {value}
+                    </span>
+                    {unit && <span className="text-2xl font-medium text-slate-900">{unit}</span>}
+                </div>
             </div>
 
-            {/* Target benchmark line */}
-            <div className="flex items-center justify-between pt-3 border-t border-dashed border-slate-200">
-                <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-slate-300"></div>
-                    <span className="text-xs text-slate-500">
-                        Target: <span className="font-semibold text-slate-700">{target}{unit}</span>
-                    </span>
-                </div>
-                <div className="drilldown-hint flex items-center gap-1 text-xs text-primary font-medium">
-                    <span>View Details</span>
-                    <ChevronRight size={14} />
-                </div>
+            {/* Sparkline - takes up most remaining space */}
+            <div className="flex-grow mb-3">
+                <Sparkline
+                    data={trend}
+                    color={statusConfig.accent}
+                    height={120}
+                    target={target}
+                    currentValue={numericValue}
+                    unit={unit}
+                />
+            </div>
+
+            {/* Target line at bottom */}
+            <div className="text-center pt-3 border-t border-slate-200">
+                <span className="text-sm text-slate-600">
+                    Target: <span className="font-semibold text-slate-900">≤ {target}{unit}</span>
+                </span>
             </div>
         </div>
     );

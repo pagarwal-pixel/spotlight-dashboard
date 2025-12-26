@@ -19,14 +19,14 @@ export const dummyData = {
         arDays: {
             value: 38.7,
             target: 35,
-            trend: [42, 41, 40, 39, 38, 39, 38, 39, 38.7],
+            trend: [42, 40, 38, 34, 32, 33, 36, 39, 38.7],
             delta: -1.2,
             status: 'off-target' as const,
         },
         writeOffRate: {
             value: 7.4,
             target: 6.0,
-            trend: [8.2, 8.0, 7.8, 7.6, 7.5, 7.4, 7.3, 7.4, 7.4],
+            trend: [8.2, 7.8, 7.2, 5.8, 5.2, 5.5, 6.5, 7.2, 7.4],
             delta: -0.8,
             status: 'off-target' as const,
         },
