@@ -4,25 +4,38 @@ import React, { useState } from 'react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { TrueNorthCard } from '@/components/dashboard/TrueNorthCard';
 import { GrossChargesCard } from '@/components/dashboard/GrossChargesCard';
+import { GrossChargesDrillDown } from '@/components/dashboard/GrossChargesDrillDown';
+import { ARDaysDrillDown } from '@/components/dashboard/ARDaysDrillDown';
+import { WriteOffDrillDown } from '@/components/dashboard/WriteOffDrillDown';
 import { AgingBuckets } from '@/components/dashboard/AgingBuckets';
 import { DrillDownList } from '@/components/dashboard/DrillDownList';
 import { WriteOffBreakdown } from '@/components/dashboard/WriteOffBreakdown';
-import { MetricDrillDown } from '@/components/dashboard/MetricDrillDown';
 import { dummyData } from '@/lib/dummy-data';
-import { getMetricDrillDown } from '@/lib/metric-hierarchy';
-import { Info, TrendingUp, Clock, AlertTriangle } from 'lucide-react';
+import { Info, TrendingUp, Clock, AlertTriangle, X } from 'lucide-react';
 
 export default function Dashboard() {
-  const [selectedMetric, setSelectedMetric] = useState<'grossCharges' | 'arDays' | 'writeOff' | null>(null);
-  const [isDrillDownOpen, setIsDrillDownOpen] = useState(false);
+  const [showGrossChargesDrill, setShowGrossChargesDrill] = useState(false);
+  const [showARDaysDrill, setShowARDaysDrill] = useState(false);
+  const [showWriteOffDrill, setShowWriteOffDrill] = useState(false);
   const data = dummyData;
 
-  const handleMetricClick = (metricType: 'grossCharges' | 'arDays' | 'writeOff') => {
-    setSelectedMetric(metricType);
-    setIsDrillDownOpen(true);
+  const handleGrossChargesClick = () => {
+    setShowGrossChargesDrill(!showGrossChargesDrill);
+    setShowARDaysDrill(false);
+    setShowWriteOffDrill(false);
   };
 
-  const drillDownData = selectedMetric ? getMetricDrillDown(selectedMetric, data) : null;
+  const handleARDaysClick = () => {
+    setShowARDaysDrill(!showARDaysDrill);
+    setShowGrossChargesDrill(false);
+    setShowWriteOffDrill(false);
+  };
+
+  const handleWriteOffClick = () => {
+    setShowWriteOffDrill(!showWriteOffDrill);
+    setShowGrossChargesDrill(false);
+    setShowARDaysDrill(false);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50/80">
@@ -88,7 +101,8 @@ export default function Dashboard() {
               trend={data.trueNorthMetrics.revenueOverview.trend}
               target={data.trueNorthMetrics.revenueOverview.target}
               status={data.trueNorthMetrics.revenueOverview.status}
-              onClick={() => handleMetricClick('grossCharges')}
+              onClick={handleGrossChargesClick}
+              isActive={showGrossChargesDrill}
             />
 
             <TrueNorthCard
@@ -101,7 +115,8 @@ export default function Dashboard() {
               deltaLabel=" days"
               status={data.trueNorthMetrics.arDays.status}
               description="Days to collect total AR"
-              onClick={() => handleMetricClick('arDays')}
+              onClick={handleARDaysClick}
+              isActive={showARDaysDrill}
             />
 
             <TrueNorthCard
@@ -114,13 +129,95 @@ export default function Dashboard() {
               deltaLabel="%"
               status={data.trueNorthMetrics.writeOffRate.status}
               description="Revenue lost as % of charges"
-              onClick={() => handleMetricClick('writeOff')}
+              onClick={handleWriteOffClick}
+              isActive={showWriteOffDrill}
             />
           </div>
         </section>
 
+        {/* Gross Charges Drill-Down - Appears Below Cards */}
+        {showGrossChargesDrill && (
+          <section className="mb-8 animate-in slide-in-from-top-4 duration-300">
+            <div className="relative">
+              {/* Close Button */}
+              <button
+                onClick={() => setShowGrossChargesDrill(false)}
+                className="absolute -top-2 -right-2 z-10 p-2 bg-white rounded-full shadow-lg border border-slate-200 hover:bg-slate-50 transition-colors"
+                aria-label="Close drill-down"
+              >
+                <X size={16} className="text-slate-600" />
+              </button>
+
+              <GrossChargesDrillDown
+                totalBilled={data.grossCharges.totalBilled}
+                segments={data.grossChargesDrillDown}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* AR Days Drill-Down - Appears Below Cards */}
+        {showARDaysDrill && (
+          <section className="mb-8 animate-in slide-in-from-top-4 duration-300">
+            <div className="relative">
+              {/* Close Button */}
+              <button
+                onClick={() => setShowARDaysDrill(false)}
+                className="absolute -top-2 -right-2 z-10 p-2 bg-white rounded-full shadow-lg border border-slate-200 hover:bg-slate-50 transition-colors"
+                aria-label="Close drill-down"
+              >
+                <X size={16} className="text-slate-600" />
+              </button>
+
+              <ARDaysDrillDown
+                arOver90Days={data.trueNorthMetrics.arOver90Days}
+                agingBuckets={data.arDaysDrivers.agingBuckets}
+                cashCollectionVelocity={data.trueNorthMetrics.cashCollectionVelocity}
+                reworkLoopCount={data.arDaysDrivers.reworkLoopCount}
+                cleanClaimRate={data.arDaysDrivers.cleanClaimRate}
+              />
+            </div>
+          </section>
+        )}
+
+        {/* Write-Off Rate Drill-Down - Appears Below Cards */}
+        {showWriteOffDrill && (
+          <section className="mb-8 animate-in slide-in-from-top-4 duration-300">
+            <div className="relative">
+              {/* Close Button */}
+              <button
+                onClick={() => setShowWriteOffDrill(false)}
+                className="absolute -top-2 -right-2 z-10 p-2 bg-white rounded-full shadow-lg border border-slate-200 hover:bg-slate-50 transition-colors"
+                aria-label="Close drill-down"
+              >
+                <X size={16} className="text-slate-600" />
+              </button>
+
+              <WriteOffDrillDown
+                categories={data.writeOffDrivers.byCategory}
+                collectible={data.writeOffDrivers.collectibleVsDiscretionary.collectible}
+                discretionary={data.writeOffDrivers.collectibleVsDiscretionary.discretionary}
+                totalWriteOffs={data.writeOffDrivers.collectibleVsDiscretionary.collectible.value + data.writeOffDrivers.collectibleVsDiscretionary.discretionary.value}
+              />
+            </div>
+          </section>
+        )}
+
+
+        {/* Visual Divider - Separates drill-downs from static sections */}
+        <div className="my-12 relative">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t-2 border-slate-200"></div>
+          </div>
+          <div className="relative flex justify-center">
+            <span className="px-4 bg-slate-50 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+              Additional Insights
+            </span>
+          </div>
+        </div>
+
         {/* Section: Drill-Down Insights */}
-        <section className="mb-8">
+        <section className="mb-8 mt-16">
           <div className="flex items-center gap-2 mb-4">
             <Clock size={16} className="text-amber-600" />
             <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wide">
@@ -225,14 +322,6 @@ export default function Dashboard() {
           </p>
         </footer>
       </main>
-
-      {/* Metric Drill-Down Modal */}
-      <MetricDrillDown
-        isOpen={isDrillDownOpen}
-        onClose={() => setIsDrillDownOpen(false)}
-        metricType={selectedMetric}
-        data={drillDownData}
-      />
     </div>
   );
 }

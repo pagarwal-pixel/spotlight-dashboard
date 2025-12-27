@@ -88,6 +88,7 @@ interface TrueNorthCardProps {
     description?: string;
     onClick?: () => void;
     className?: string;
+    isActive?: boolean;
 }
 
 export const TrueNorthCard: React.FC<TrueNorthCardProps> = ({
@@ -103,6 +104,7 @@ export const TrueNorthCard: React.FC<TrueNorthCardProps> = ({
     description,
     onClick,
     className,
+    isActive = false,
 }) => {
     const statusColors = {
         'on-track': { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', accent: '#10b981' },
@@ -116,7 +118,8 @@ export const TrueNorthCard: React.FC<TrueNorthCardProps> = ({
     return (
         <div
             className={cn(
-                "metric-card p-6 cursor-pointer group relative h-full flex flex-col",
+                "metric-card p-6 cursor-pointer group relative h-full flex flex-col transition-all duration-200",
+                isActive && "ring-2 ring-indigo-500 shadow-lg shadow-indigo-100 bg-indigo-50/30",
                 className
             )}
             onClick={onClick}

@@ -19,6 +19,7 @@ interface GrossChargesCardProps {
     target: number;
     status: 'on-track' | 'warning' | 'off-target';
     onClick?: () => void;
+    isActive?: boolean;
 }
 
 export const GrossChargesCard: React.FC<GrossChargesCardProps> = ({
@@ -27,6 +28,7 @@ export const GrossChargesCard: React.FC<GrossChargesCardProps> = ({
     segments,
     status,
     onClick,
+    isActive = false,
 }) => {
     const statusColors = {
         'on-track': { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
@@ -38,7 +40,10 @@ export const GrossChargesCard: React.FC<GrossChargesCardProps> = ({
 
     return (
         <div
-            className="metric-card p-6 cursor-pointer group relative h-full flex flex-col"
+            className={cn(
+                "metric-card p-6 cursor-pointer group relative h-full flex flex-col transition-all duration-200",
+                isActive && "ring-2 ring-indigo-500 shadow-lg shadow-indigo-100 bg-indigo-50/30"
+            )}
             onClick={onClick}
         >
             {/* Header */}

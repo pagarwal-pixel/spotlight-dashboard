@@ -59,9 +59,9 @@ export const dummyData = {
     collectedPaid: {
         total: 1875000,
         breakdown: [
-            { name: 'Insurance Payments', value: 1500000, percent: 80 },
-            { name: 'Insured Patient', value: 281250, percent: 15 },
-            { name: 'Pure Self-Pay', value: 93750, percent: 5 },
+            { name: 'Insurance Payments', value: 1500000, percent: 80, color: '#059669' },
+            { name: 'Insured Patient', value: 281250, percent: 15, color: '#34d399' },
+            { name: 'Pure Self-Pay', value: 93750, percent: 5, color: '#6ee7b7' },
         ],
     },
 
@@ -69,9 +69,9 @@ export const dummyData = {
     outstandingAR: {
         total: 250000,
         breakdown: [
-            { name: 'Insurance AR', value: 175000, percent: 70 },
-            { name: 'Insured Patient', value: 50000, percent: 20 },
-            { name: 'Pure Self-Pay', value: 25000, percent: 10 },
+            { name: 'Insurance AR', value: 175000, percent: 70, color: '#475569' },
+            { name: 'Insured Patient', value: 50000, percent: 20, color: '#64748b' },
+            { name: 'Pure Self-Pay', value: 25000, percent: 10, color: '#94a3b8' },
         ],
     },
 
@@ -79,10 +79,44 @@ export const dummyData = {
     adjustments: {
         total: 375000,
         breakdown: [
-            { name: 'Contractual Insurance', value: 262500, percent: 70 },
-            { name: 'Patient Adjustments', value: 75000, percent: 20 },
-            { name: 'Write-Offs', value: 37500, percent: 10 },
+            { name: 'Contractual Insurance', value: 262500, percent: 70, color: '#d97706' },
+            { name: 'Patient Adjustments', value: 75000, percent: 20, color: '#f59e0b' },
+            { name: 'Write-Offs', value: 37500, percent: 10, color: '#fbbf24' },
         ],
+    },
+
+    // GROSS CHARGES DRILL-DOWN STRUCTURE
+    grossChargesDrillDown: {
+        collected: {
+            title: 'Collected / Paid Revenue',
+            total: 1875000,
+            color: '#10b981',
+            items: [
+                { name: 'Insurance Payments', value: 1500000, percent: 80, color: '#059669' },
+                { name: 'Insured Patient Payments', value: 281250, percent: 15, color: '#34d399' },
+                { name: 'Pure Self-Pay Payments', value: 93750, percent: 5, color: '#6ee7b7' },
+            ],
+        },
+        adjustments: {
+            title: 'Adjustments',
+            total: 375000,
+            color: '#f59e0b',
+            items: [
+                { name: 'Contractual Insurance', value: 262500, percent: 70, color: '#d97706' },
+                { name: 'Patient Adjustments', value: 75000, percent: 20, color: '#f59e0b' },
+                { name: 'Write-Offs', value: 37500, percent: 10, color: '#fbbf24' },
+            ],
+        },
+        outstanding: {
+            title: 'Outstanding AR',
+            total: 250000,
+            color: '#6b7280',
+            items: [
+                { name: 'Outstanding Insurance AR', value: 175000, percent: 70, color: '#475569' },
+                { name: 'Outstanding Insured Patient', value: 50000, percent: 20, color: '#64748b' },
+                { name: 'Outstanding Pure Self-Pay', value: 25000, percent: 10, color: '#94a3b8' },
+            ],
+        },
     },
 
     // AR DAYS DRIVERS
